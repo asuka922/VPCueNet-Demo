@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VPCueNet Demo</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <p class="eyebrow">APSIPA ASC 2026 Demo</p>
+        <h1>VPCueNet: Robust Target Speaker Extraction with Weak Multimodal Cues</h1>
+        <p class="hero-subtitle">
+          Interactive demonstrations of target speaker extraction under weak multimodal cue conditions. 
+          The demo presents representative examples with synchronized visual and pre-enrollment cues, together with qualitative comparisons under controlled cue degradation settings.
+          In this demo, female corresponds to spk1 and male corresponds to spk2.
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#demo">Audio Demo</a>
+          <a class="button secondary" href="#abstract">Abstract</a>
+          <a class="button secondary" href="#method">Method</a>
+          <a class="button secondary" href="#stress-results">Stress Tests</a>
+          <a class="button secondary" href="#benchmark-results">Experiments Results</a>
+        </div>
+      </header>
+
+      <main>
+        <section class="section narrative" id="abstract">
+          <div class="section-heading centered">
+            <h2>Abstract</h2>
+          </div>
+          <div class="abstract-card">
+            <p class="narrative-copy">
+              Target speaker extraction (TSE) often relies on auxiliary cues, such as lip motion or pre-enrollment speech, to isolate the target speaker from a mixture. 
+              These cues are informative under clean conditions but can become unreliable due to mouth occlusion, dropped or low-resolution video frames, short enrollment utterances, and noisy enrollment audio. 
+              In such weak-cue conditions, naive fusion may transmit corrupted modality information to the separator and reduce the benefit of the remaining reliable cue. 
+              In this paper, we study TSE with weak visual and pre-enrollment cues and propose VPCueNet, a visual-and-pre-enrollment guided separator that exploits cue complementarity without assuming both cues are reliable. 
+              VPCueNet projects the two cues into a shared embedding space, builds an interaction-based cue memory, lets the mixture query this memory before dual-path separation, and injects modality-specific information through gated layer-wise adapters. 
+              This design separates cue interaction from cue injection and allows the separator to regulate the contribution of each modality across layers. 
+              Experiments on VoxCeleb2-based weak-cue evaluation data show that VPCueNet improves an AV-SepFormer-based V+P baseline by 1.67 dB SI-SNRi under clean cues and remains above a cue-free SepFormer reference in most dual-weak conditions. 
+              The results demonstrate the value of controlled cue fusion and reveal severe mouth occlusion as the main robustness boundary. 
+            </p>
+          </div>
+        </section>
+
+        <section class="section method-overview" id="method">
+          <div class="section-heading centered">
+            <h2>Method Overview</h2>
+            <p class="section-subtitle">
+              VPCueNet standardizes multi-cue conditioning around a shared interface and
+              evaluates all non-empty cue subsets under unified preprocessing and stress settings.
+            </p>
+          </div>
+          <div class="pipeline">
+            <article class="pipeline-step">
+              <span class="pipeline-index">01</span>
+              <h3>Mixture Speech</h3>
+              <p>A two-speaker mixture accompanied by synchronized visual and pre-enrollment cues.</p>
+            </article>
+            <article class="pipeline-step">
+              <span class="pipeline-index">02</span>
+              <h3>Weak Multimodal Cues</h3>
+              <p>Visual and pre-enrollment cues may suffer from degradation, corruption, or incompleteness.</p>
+            </article>
+            <article class="pipeline-step">
+              <span class="pipeline-index">03</span>
+              <h3>Cue Memory Interaction</h3>
+              <p>Heterogeneous cues are projected into a shared latent memory for mixture-guided querying.</p>
+            </article>
+            <article class="pipeline-step">
+              <span class="pipeline-index">04</span>
+              <h3>Adaptive Cue Injection</h3>
+              <p>Layer-wise gated injection adaptively controls cue contribution during speech separation.</p>
+            </article>
+          </div>
+          <div class="figure-showcase">
+            <article class="figure-card">
+              <div class="figure-card-head">
+                <p class="block-title">Intro Figure</p>
+              </div>
+              <div class="figure-frame">
+                <img src="./assets/images/intro.png" alt="Intro figure" />
+              </div>
+            </article>
+            <article class="figure-card">
+              <div class="figure-card-head">
+                <p class="block-title">Method Overview Figure</p>
+              </div>
+              <div class="figure-frame">
+                <img src="./assets/images/method-overview.png" alt="Method overview figure" />
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="section demo" id="demo">
+          <div class="section-heading centered">
+            <h2>Interactive Audio Demo</h2>
+            <p class="section-subtitle">
+              Representative qualitative examples of target speaker extraction under different cue conditions. 
+              All samples share the same speech mixture while varying the available target cues and degradation settings.
+            </p>
+          </div>
+
+          <div class="prompt-overview">
+            <div class="matrix-heading prompt-overview-head">
+              <div>
+                <p class="block-title">Target Prompt Overview</p>
+                <p class="block-subtitle">
+                  The models utilize synchronized visual (lip motion) and pre-enrollment (speaker identity) cues.
+                </p>
+              </div>
+            </div>
+            <div id="prompt-gallery" class="prompt-gallery"></div>
+          </div>
+
+          <div class="matrix-panel matrix-panel-standalone">
+            <div class="matrix-heading">
+              <div>
+                <p class="block-title">Clean-Cue Performance</p>
+                <p class="block-subtitle">
+                  Extraction results under clean cue conditions. Listen to the improvements of VPCueNet over single-cue baselines and the rigid-fusion VP-SepFormer.
+                </p>
+              </div>
+            </div>
+            <div id="clean-cue-grid" class="stress-grid"></div>
+          </div>
+
+          <div class="section-heading centered" style="margin-top: 48px;" id="dual-weak-section">
+            <h2>Dual-Weak Stress Test Results</h2>
+            <p class="section-subtitle">
+              A comprehensive 7×5 combination matrix exploring the limits of cue complementarity. 
+              We select the clean state and the boundary extremes (L1 & L4) for each degradation type. 
+              The left axis displays the degraded visual inputs, and the top axis displays the degraded pre-enrollment audio. 
+              Each intersection cell contains the extraction results for <strong>spk1</strong>.
+            </p>
+          </div>
+
+          <div class="matrix-panel matrix-panel-standalone">
+            <div class="matrix-heading">
+              <div>
+                <p class="block-title">7×5 Combination Stress Matrix</p>
+                <p class="block-subtitle">
+                  Compare VP-SepFormer (Baseline) and VPCueNet (Ours) under simultaneous visual and acoustic degradations.
+                </p>
+              </div>
+            </div>
+            <div id="stress-dual-weak-grid" class="stress-grid" style="overflow-x: auto;"></div>
+          </div>
+
+          <div class="section-heading centered" id="benchmark-results" style="margin-top: 36px;">
+            <h2>Experiments Results</h2>
+            <p class="section-subtitle">
+              Quantitative evaluation showcasing VPCueNet's fine-grained robustness boundaries and internal gating behavior.
+            </p>
+          </div>
+
+          <div class="benchmark-results-stack">
+
+            <article class="benchmark-result-item">
+              <img
+                class="benchmark-result-image"
+                src="./assets/images/table2_clean.png"
+                alt="Table II: Clean-cue performance"
+              />
+              <p class="benchmark-result-caption">
+                <strong>Table II:</strong> Clean-cue performance of different systems. VPCueNet improves the AV-SepFormer-based V+P baseline by 1.67 dB SI-SNRi under identical cues.
+              </p>
+            </article>
+            
+            <article class="benchmark-result-item">
+              <div style="display: flex; justify-content: space-between; gap: 8px; width: min(100%, 1100px); margin: 0 auto;">
+                <img style="width: 19%; object-fit: contain; border: 1px solid var(--line); border-radius: 8px;" src="./assets/images/video_occlusion.png" alt="Video Occlusion Curve" />
+                <img style="width: 19%; object-fit: contain; border: 1px solid var(--line); border-radius: 8px;" src="./assets/images/video_frame_drop.png" alt="Video Frame Drop Curve" />
+                <img style="width: 19%; object-fit: contain; border: 1px solid var(--line); border-radius: 8px;" src="./assets/images/video_resolution.png" alt="Video Resolution Curve" />
+                <img style="width: 19%; object-fit: contain; border: 1px solid var(--line); border-radius: 8px;" src="./assets/images/pre_duration.png" alt="Pre Duration Curve" />
+                <img style="width: 19%; object-fit: contain; border: 1px solid var(--line); border-radius: 8px;" src="./assets/images/pre_noise.png" alt="Pre Noise Curve" />
+              </div>
+              <p class="benchmark-result-caption">
+                <strong>Figure 3:</strong> Fine-grained robustness curves under single-cue degradation. Each plot reports SI-SNRi from L0 to L4 for one weak-cue subtype.
+              </p>
+            </article>
+
+            <article class="benchmark-result-item">
+              <img
+                class="benchmark-result-image benchmark-result-image-wide"
+                src="./assets/images/table3_dual_weak.png"
+                alt="Table III: Dual-weak boundary matrix"
+              />
+              <p class="benchmark-result-caption">
+                <strong>Table III:</strong> Dual-weak boundary matrix over all video and pre-enrollment weak-cue combinations. Positive values indicate the SI-SNRi gain of VPCueNet remains robust and inside the boundary compared to cue-free separation.
+              </p>
+            </article>
+
+            <article class="benchmark-result-item">
+              <img
+                class="benchmark-result-image"
+                src="./assets/images/figure4_gates.png"
+                alt="Figure 4: Gate activation visualization"
+              />
+              <p class="benchmark-result-caption">
+                <strong>Figure 4:</strong> Interpretability of Gated Injection. Mean gate activations show that VPCueNet dynamically reduces reliance on the corrupted modality while increasing the weight of the reliable cue.
+              </p>
+            </article>
+
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./demo-data.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
